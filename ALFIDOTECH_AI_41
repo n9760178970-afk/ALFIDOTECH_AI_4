@@ -1,0 +1,82 @@
+import lime
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, classification_report
+try:
+    import shap
+    from lime.lime_tabular import LimeTabularExplainer
+    from fairlearn.metrics import MetricFrame
+except ImportError:
+    raise ImportError("Required packages missing. Run: pip install shap lime fairlearn")
+
+def ensure_headers(csv_path):
+    cols = ["age","workclass","fnlwgt","education","education-num","marital-status","occupation","relationship","race","sex","capital-gain","capital-loss","hours-per-week","native-country","income"]
+    df = pd.read_csv(csv_path, header=None, names=cols)
+    df.to_csv(csv_path, index=False)
+    return df
+
+df = pd.read_csv("adult.csv")
+if df.columns[0].startswith("0"):
+    df = ensure_headers("adult.csv")
+df.columns = df.columns.str.strip()
+categorical_cols = df.select_dtypes(include=["object"]).columns
+for col in categorical_cols:
+    df[col] = df[col].str.strip()
+df = df.replace("?", pd.NA).dropna()
+label_encoders = {}
+for col in categorical_cols:
+    le = LabelEncoder()
+    df[col] = le.fit_transform(df[col])
+    label_encoders[col] = le
+target_column = "income"
+X = df.drop(target_column, axis=1)
+y = df[target_column]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+model = RandomForestClassifier(n_estimators=200, random_state=42)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print(classification_report(y_test, y_pred))
+importance_df = pd.DataFrame({"Feature": X.columns, "Importance": model.feature_importances_}).sort_values(by="Importance", ascending=False)
+print(importance_df)
+plt.figure(figsize=(10,6))
+sns.barplot(data=importance_df, x="Importance", y="Feature")
+plt.title("Feature Importance")
+plt.tight_layout()
+plt.show()
+explainer = shap.TreeExplainer(model)
+shap_values = explainer.shap_values(X_test)
+if isinstance(shap_values, list):
+    sv = shap_values[1]
+    base = explainer.expected_value[1]
+else:
+    sv = shap_values
+    base = explainer.expected_value
+shap.summary_plot(sv, X_test)
+shap.summary_plot(sv, X_test, plot_type="bar")
+sample_index = 0
+explanation = shap.Explanation(values=sv[sample_index], base_values=base, data=X_test.iloc[sample_index], feature_names=list(X_test.columns))
+shap.plots.waterfall(explanation)
+lime_explainer = LimeTabularExplainer(X_train.values, feature_names=list(X.columns), class_names=["<=50K", ">50K"], mode="classification")
+exp = lime_explainer.explain_instance(X_test.iloc[0].values, model.predict_proba, num_features=10)
+print(exp.as_list())
+fig = exp.as_pyplot_figure()
+plt.show()
+for sensitive_feature in ["sex","race"]:
+    metric_frame = MetricFrame(metrics={"accuracy": accuracy_score}, y_true=y_test, y_pred=y_pred, sensitive_features=X_test[sensitive_feature])
+    print(metric_frame.by_group)
+    fairness_gap = metric_frame.by_group.max() - metric_frame.by_group.min()
+    print("Fairness Gap:", fairness_gap)
+    metric_frame.by_group.plot(kind="bar", figsize=(6,4))
+    plt.title(f"Accuracy by {sensitive_feature}")
+    plt.ylabel("Accuracy")
+    plt.show()
+importance_df.to_csv("adult_feature_importance.csv", index=False)
+print("Top Features Influencing Income Prediction:")
+print(importance_df.head(10))
+print("Bias Analysis Complete")

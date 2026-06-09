@@ -1,0 +1,160 @@
+# Adult Income Dataset - Fairness, Bias and Explainability Analysis
+
+## Project Overview
+
+This project analyzes the fairness, bias, and explainability of a machine learning model trained on the Adult Income Dataset. A Random Forest Classifier is used to predict whether an individual's annual income exceeds $50,000 based on demographic and employment-related attributes.
+
+The project incorporates model interpretation techniques such as SHAP and LIME to explain predictions and Fairlearn metrics to evaluate fairness across sensitive groups.
+
+---
+
+## Dataset Information
+
+Dataset: Adult Income Dataset
+
+Target Variable:
+
+* income
+
+Sensitive Attributes:
+
+* sex
+* race
+
+Features Include:
+
+* age
+* workclass
+* education
+* education-num
+* marital-status
+* occupation
+* relationship
+* race
+* sex
+* capital-gain
+* capital-loss
+* hours-per-week
+* native-country
+
+---
+
+## Project Objectives
+
+1. Train a Random Forest Classifier for income prediction.
+2. Identify important features influencing predictions.
+3. Explain model behavior using SHAP.
+4. Explain individual predictions using LIME.
+5. Evaluate fairness across sensitive groups.
+6. Calculate fairness gaps.
+7. Recommend bias mitigation strategies.
+
+---
+
+## Technologies Used
+
+* Python
+* Pandas
+* NumPy
+* Matplotlib
+* Seaborn
+* Scikit-learn
+* SHAP
+* LIME
+* Fairlearn
+
+---
+
+## Installation
+
+Install all required libraries:
+
+```bash
+pip install pandas numpy matplotlib seaborn scikit-learn shap lime fairlearn
+```
+
+---
+
+## How to Run
+
+### Run Python Script
+
+```bash
+python ALFIDOTECH_AI_41
+```
+
+## Workflow
+
+### Data Preprocessing
+
+* Load Adult Income dataset
+* Handle missing values
+* Encode categorical variables
+* Split dataset into training and testing sets
+
+### Model Training
+
+* Random Forest Classifier
+* 200 Decision Trees
+* Stratified Train-Test Split
+
+### Explainability Analysis
+
+#### Feature Importance
+
+Random Forest feature importance scores are computed and visualized.
+
+#### SHAP Analysis
+
+* SHAP Summary Plot
+* SHAP Feature Importance Plot
+* SHAP Waterfall Plot
+
+#### LIME Analysis
+
+* Local explanation for individual predictions
+* Feature contribution visualization
+
+### Fairness Analysis
+
+Bias is evaluated using:
+
+* Sex
+* Race
+
+Metrics:
+
+* Accuracy by Group
+* Fairness Gap
+
+Fairlearn MetricFrame is used to compare model performance across sensitive groups.
+
+---
+
+## Output Files
+
+Generated Outputs:
+
+* adult_feature_importance.csv
+* SHAP Summary Plot
+* SHAP Bar Plot
+* SHAP Waterfall Plot
+* LIME Explanation Plot
+* Fairness by Sex Plot
+* Fairness by Race Plot
+
+---
+
+## Bias Mitigation Recommendations
+
+1. Remove or reduce dependence on sensitive attributes.
+2. Balance representation of demographic groups.
+3. Use fairness-aware machine learning techniques.
+4. Monitor fairness metrics regularly.
+5. Perform periodic model audits using SHAP and LIME.
+
+---
+
+## Results
+
+The Random Forest model achieved strong predictive performance on the Adult Income dataset. Feature importance and explainability techniques identified key factors influencing predictions. Fairness analysis highlighted differences across demographic groups, enabling informed bias mitigation recommendations before deployment.
